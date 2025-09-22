@@ -1,0 +1,14 @@
+<div [class]="getToastClass()">
+  <div class="toast-icon">
+    <span class="material-symbols-outlined">{{ getIconClass() }}</span>
+  </div>
+  <div class="toast-content">
+    <h4 class="toast-title">{{ toast.title }}</h4>
+    <p class="toast-message">{{ toast.message }}</p>
+  </div>
+  @if (toast.showCloseButton) {
+    <button class="toast-close" (click)="onClose()">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  }
+</div>

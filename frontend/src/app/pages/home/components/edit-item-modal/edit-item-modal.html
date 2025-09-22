@@ -1,0 +1,93 @@
+<app-modal
+  [isOpen]="isOpen"
+  title="Editar Item"
+  (modalClose)="onClose()">
+
+  <div class="form-group">
+    <label class="form-label" for="edit-item-title">Título</label>
+    <input
+      class="form-input"
+      id="edit-item-title"
+      type="text"
+      [(ngModel)]="editData.title"
+      placeholder="Digite o título do item"
+    />
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="edit-item-description">Descrição</label>
+    <textarea
+      class="form-textarea"
+      id="edit-item-description"
+      rows="3"
+      [(ngModel)]="editData.description"
+      placeholder="Digite a descrição do item"
+    ></textarea>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="edit-file-upload">Imagem</label>
+
+    @if (imagePreviewUrl) {
+      <div class="image-preview-container">
+        <img [src]="imagePreviewUrl" [alt]="'Preview do arquivo'" class="image-preview" />
+        <div class="image-preview-info">
+          <span class="file-selected">{{ selectedFile?.name || 'Nova imagem' }}</span>
+          <div class="image-actions">
+            <button class="btn-remove-file" (click)="onRemoveFile()" type="button" title="Remover imagem">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (!imagePreviewUrl) {
+      <div class="current-image-info">
+        <div class="current-image-container">
+          <img [src]="item?.photoUrl" [alt]="'Imagem atual'" class="current-image" />
+          <div class="current-image-overlay">
+            <span class="current-image-text">Imagem atual</span>
+          </div>
+        </div>
+        <p class="current-image-hint">Selecione uma nova imagem para substituir a atual</p>
+      </div>
+
+      <div
+        class="file-upload-area"
+        [class.drag-over]="isDragOver"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)">
+        <div class="file-upload-content">
+          <span class="material-symbols-outlined upload-icon">cloud_upload</span>
+          <div class="file-upload-text">
+            <label class="file-upload-label" for="edit-file-upload">
+              <span>Fazer upload de uma nova imagem</span>
+              <input
+                class="file-input"
+                id="edit-file-upload"
+                name="edit-file-upload"
+                type="file"
+                accept="image/png,image/jpeg,image/jpg,image/gif"
+                (change)="onFileSelected($event)"
+              />
+            </label>
+            <p class="file-upload-hint">ou arraste e solte</p>
+          </div>
+          <p class="file-upload-info">PNG, JPG, GIF até 10MB</p>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div slot="footer" class="modal-footer">
+    <button class="btn-cancel" (click)="onClose()">Cancelar</button>
+    <button class="btn-save" (click)="onUpdate()" [disabled]="updating">
+      @if (updating) {
+        <span class="material-symbols-outlined loading-icon">refresh</span>
+      }
+      {{ updating ? 'Atualizando...' : 'Atualizar' }}
+    </button>
+  </div>
+</app-modal>

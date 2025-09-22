@@ -1,0 +1,20 @@
+<div class="modal-overlay" [class.hidden]="!isOpen" [style.z-index]="zIndex" (click)="onOverlayClick()" (keydown.escape)="onClose()">
+  <div class="modal-content" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-labelledby]="'modal-title-' + title">
+    <div class="modal-header">
+      <h3 class="modal-title" [id]="'modal-title-' + title">{{ title }}</h3>
+      <button class="modal-close" (click)="onClose()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <ng-content></ng-content>
+    </div>
+
+    @if (showFooter) {
+      <div class="modal-footer">
+        <ng-content select="[slot=footer]"></ng-content>
+      </div>
+    }
+  </div>
+</div>

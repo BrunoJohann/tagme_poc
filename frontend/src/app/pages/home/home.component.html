@@ -1,0 +1,200 @@
+<div class="catalog-container">
+  <main class="main-content">
+    <div class="container">
+      <div class="search-section">
+        <div class="search-controls">
+          <div class="main-search">
+            @if (isSearching) {
+              <span class="material-symbols-outlined search-icon loading">refresh</span>
+            } @else {
+              <span class="material-symbols-outlined search-icon">search</span>
+            }
+            <input
+              class="main-search-input"
+              placeholder="Buscar por titulo ou descrição"
+              type="search"
+              [(ngModel)]="searchTerm"
+              (input)="onSearch()"
+            />
+          </div>
+          <div class="filter-buttons">
+            <div class="dropdown-container">
+              <button class="filter-btn" (click)="toggleSortOrderDropdown()">
+                <span>{{ sortOrderText }}</span>
+                <span class="material-symbols-outlined" [class.rotated]="sortOrderDropdownOpen"
+                  >expand_more</span
+                >
+              </button>
+              <div class="dropdown-menu" [class.open]="sortOrderDropdownOpen">
+                <button class="dropdown-item" (click)="selectSortOrder('newest')">
+                  <span class="material-symbols-outlined">schedule</span>
+                  <span>Mais recentes</span>
+                </button>
+                <button class="dropdown-item" (click)="selectSortOrder('oldest')">
+                  <span class="material-symbols-outlined">history</span>
+                  <span>Mais antigos</span>
+                </button>
+              </div>
+            </div>
+            <div class="dropdown-container">
+              <button class="filter-btn" (click)="toggleItemsPerPageDropdown()">
+                <span>{{ itemsPerPage }} por pagina</span>
+                <span
+                  class="material-symbols-outlined"
+                  [class.rotated]="itemsPerPageDropdownOpen"
+                  >expand_more</span
+                >
+              </button>
+              <div class="dropdown-menu" [class.open]="itemsPerPageDropdownOpen">
+                <button class="dropdown-item" (click)="selectItemsPerPage(25)">
+                  25 por pagina
+                </button>
+                <button class="dropdown-item" (click)="selectItemsPerPage(50)">
+                  50 por pagina
+                </button>
+                <button class="dropdown-item" (click)="selectItemsPerPage(75)">
+                  75 por pagina
+                </button>
+                <button class="dropdown-item" (click)="selectItemsPerPage(100)">
+                  100 por pagina
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="add-item-btn" (click)="openModal()">
+          <span class="material-symbols-outlined">add</span>
+          <span>Adicionar Item</span>
+        </button>
+      </div>
+
+      @if (!isLoading && products.length > 0) {
+        <div class="products-grid">
+          @for (product of products; track product.id) {
+            <div class="product-card">
+              <div class="product-image-container">
+                <div
+                  class="product-image"
+                  [style.background-image]="'url(' + product.photoUrl + ')'"
+                ></div>
+                <div class="product-actions">
+                  <button
+                    class="btn-edit"
+                    (click)="openEditModal(product)"
+                    title="Editar item">
+                    <span class="material-symbols-outlined">edit</span>
+                  </button>
+                  <button
+                    class="btn-delete"
+                    (click)="openDeleteModal(product)"
+                    title="Deletar item">
+                    <span class="material-symbols-outlined">delete</span>
+                  </button>
+                </div>
+              </div>
+              <div class="product-info">
+                <h3 class="product-title">{{ product.title }}</h3>
+                <p class="product-description">{{ product.description }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (isLoading) {
+        <div class="loading-container">
+          <div class="loading-spinner">
+            <span class="material-symbols-outlined">refresh</span>
+            <p>Carregando itens...</p>
+          </div>
+        </div>
+      }
+
+      @if (!isLoading && products.length === 0) {
+        <div class="empty-state">
+          <div class="empty-content">
+            <span class="material-symbols-outlined empty-icon">inbox</span>
+            <h3>Nenhum item encontrado</h3>
+            @if (searchTerm) {
+              <p>Não foram encontrados itens para "{{ searchTerm }}". Tente uma busca diferente.</p>
+            } @else {
+              <p>Não há itens cadastrados ainda. Que tal adicionar o primeiro item?</p>
+            }
+            @if (!searchTerm) {
+              <button class="btn-add-first" (click)="openModal()">
+                <span class="material-symbols-outlined">add</span>
+                Adicionar Primeiro Item
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (totalPages > 1) {
+        <div class="pagination">
+          <nav class="pagination-nav">
+            <button
+              class="pagination-btn"
+              (click)="goToPreviousPage()"
+              [disabled]="currentPage === 1">
+              <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            @for (page of getPageNumbers(); track page) {
+              <button
+                class="pagination-btn"
+                [class.active]="page === currentPage"
+                (click)="goToPage(page)">
+                {{ page }}
+              </button>
+            }
+            <button
+              class="pagination-btn"
+              (click)="goToNextPage()"
+              [disabled]="currentPage === totalPages">
+              <span class="material-symbols-outlined">chevron_right</span>
+            </button>
+          </nav>
+        </div>
+      }
+    </div>
+  </main>
+
+  <app-add-item-modal
+    [isOpen]="modalOpen"
+    [newItem]="newItem"
+    [selectedFile]="selectedFile"
+    [imagePreviewUrl]="imagePreviewUrl"
+    [isDragOver]="isDragOver"
+    (modalClose)="closeModal()"
+    (saveItem)="saveItem()"
+    (removeFile)="removeFile()"
+    (fileSelected)="onFileSelected($event)"
+    (dragOverEvent)="onDragOver($event)"
+    (dragLeaveEvent)="onDragLeave($event)"
+    (dropEvent)="onDrop($event)">
+  </app-add-item-modal>
+
+  <app-delete-confirmation-modal
+    [isOpen]="showDeleteModal"
+    [itemTitle]="itemToDelete?.title || ''"
+    [deleting]="deleting"
+    (confirmDelete)="confirmDelete()"
+    (cancelDelete)="closeDeleteModal()">
+  </app-delete-confirmation-modal>
+
+  <app-edit-item-modal
+    [isOpen]="showEditModal"
+    [item]="itemToEdit"
+    [selectedFile]="selectedFile"
+    [imagePreviewUrl]="imagePreviewUrl"
+    [isDragOver]="isDragOver"
+    [updating]="updating"
+    (modalClose)="closeEditModal()"
+    (updateItem)="updateItem($event)"
+    (removeFile)="removeFile()"
+    (fileSelected)="onFileSelected($event)"
+    (dragOverEvent)="onDragOver($event)"
+    (dragLeaveEvent)="onDragLeave($event)"
+    (dropEvent)="onDrop($event)">
+  </app-edit-item-modal>
+</div>

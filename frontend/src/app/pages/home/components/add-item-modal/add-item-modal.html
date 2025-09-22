@@ -1,0 +1,78 @@
+<app-modal
+  [isOpen]="isOpen"
+  title="Adicionar Novo Item"
+  (modalClose)="onClose()">
+
+  <div class="form-group">
+    <label class="form-label" for="item-name">Nome</label>
+    <input
+      class="form-input"
+      id="item-name"
+      type="text"
+      [(ngModel)]="newItem.name"
+      placeholder="Digite o nome do item"
+    />
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="item-description">Descrição</label>
+    <textarea
+      class="form-textarea"
+      id="item-description"
+      rows="3"
+      [(ngModel)]="newItem.description"
+      placeholder="Digite a descrição do item"
+    ></textarea>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="file-upload">Imagem</label>
+
+    @if (imagePreviewUrl) {
+      <div class="image-preview-container">
+        <img [src]="imagePreviewUrl" [alt]="'Preview do arquivo'" class="image-preview" />
+        <div class="image-preview-info">
+          <span class="file-selected">{{ newItem.image }}</span>
+          <div class="image-actions">
+            <button class="btn-remove-file" (click)="onRemoveFile()" type="button" title="Remover imagem">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (!imagePreviewUrl) {
+      <div
+        class="file-upload-area"
+        [class.drag-over]="isDragOver"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)">
+        <div class="file-upload-content">
+          <span class="material-symbols-outlined upload-icon">cloud_upload</span>
+          <div class="file-upload-text">
+            <label class="file-upload-label" for="file-upload">
+              <span>Fazer upload de um arquivo</span>
+              <input
+                class="file-input"
+                id="file-upload"
+                name="file-upload"
+                type="file"
+                accept="image/png,image/jpeg,image/jpg"
+                (change)="onFileSelected($event)"
+              />
+            </label>
+            <p class="file-upload-hint">ou arraste e solte</p>
+          </div>
+          <p class="file-upload-info">PNG ou JPG até 5MB</p>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div slot="footer" class="modal-footer">
+    <button class="btn-cancel" (click)="onClose()">Cancelar</button>
+    <button class="btn-save" (click)="onSave()">Salvar</button>
+  </div>
+</app-modal>
